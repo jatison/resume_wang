@@ -1,7 +1,7 @@
 "use client"
 
-import { use, useMemo } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useMemo } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Icon } from "@iconify/react"
@@ -9,10 +9,19 @@ import type { StoredResume } from "@/types/resume"
 import { getResumeById } from "@/lib/storage"
 import ResumePreview from "@/components/resume-preview"
 
-export default function ViewPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
+export default function ViewPage() {
+  return (
+    <Suspense fallback={null}>
+      <ViewPageContent />
+    </Suspense>
+  )
+}
+
+function ViewPageContent() {
+  const search = useSearchParams()
+  const id = search.get("id") || ""
   const router = useRouter()
-  const entry = useMemo<StoredResume | null>(() => getResumeById(id), [id])
+  const entry = useMemo<StoredResume | null>(() => (id ? getResumeById(id) : null), [id])
 
   if (!entry) {
     return (

@@ -1,33 +1,52 @@
-import type { ResumeData } from "@/types/resume";
-import PrintContent from "@/components/print-content";
+"use client"
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+import { Suspense, useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import PrintContent from "@/components/print-content"
+import type { ResumeData } from "@/types/resume"
+
+function decodeBase64Utf8(input: string): string {
+  const binary = atob(input)
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+  return new TextDecoder("utf-8").decode(bytes)
+}
 
 function decodeDataParam(data?: string): ResumeData | null {
   if (!data) return null;
   try {
-    const json = Buffer.from(decodeURIComponent(data), "base64").toString("utf-8");
+    const json = decodeBase64Utf8(decodeURIComponent(data));
     return JSON.parse(json) as ResumeData;
   } catch {
     return null;
   }
 }
 
-export default async function PrintPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ data?: string; auto?: string }> | { data?: string; auto?: string };
-}) {
-  const awaited = await Promise.resolve(
-    searchParams as { data?: string; auto?: string } | Promise<{ data?: string; auto?: string }>
-  );
-  const resumeData = decodeDataParam(awaited.data);
-  const auto = String(awaited.auto ?? '').toLowerCase();
-  const autoPrint = auto === '1' || auto === 'true' || auto === 'yes';
+function PrintPageContent() {
+  const search = useSearchParams()
+  const [resumeData, setResumeData] = useState<ResumeData | null>(null)
+  const [ready, setReady] = useState(false)
+  const auto = String(search.get("auto") ?? '').toLowerCase()
+  const autoPrint = auto === '1' || auto === 'true' || auto === 'yes'
 
-  // 兼容两种方式：
-  // 1) 通过 URL `?data=` 传参（小数据量）
-  // 2) 通过 sessionStorage 注入数据（大数据量，避免 431/414）
-  return <PrintContent initialData={resumeData} autoPrint={autoPrint} />;
+  useEffect(() => {
+    let cancelled = false
+    const apply = (data: ResumeData | null) => {
+      if (cancelled) return
+      setResumeData(data)
+      setReady(true)
+    }
+    apply(decodeDataParam(search.get("data") || undefined))
+    return () => { cancelled = true }
+  }, [search])
+
+  if (!ready) return null
+  return <PrintContent initialData={resumeData} autoPrint={autoPrint} />
+}
+
+export default function PrintPage() {
+  return (
+    <Suspense fallback={null}>
+      <PrintPageContent />
+    </Suspense>
+  )
 }

@@ -7,8 +7,9 @@ import ResumePreview from "./resume-preview";
 import PdfLoading from "@/components/pdf-loading";
 
 
-const FORCE_PRINT = process.env.NEXT_PUBLIC_FORCE_PRINT === "true";
-const FORCE_SERVER = process.env.NEXT_PUBLIC_FORCE_SERVER_PDF === "true";
+// 静态导出（Cloudflare Pages）无服务端 API，固定走浏览器打印，跳过 /api/pdf/health 探测。
+const FORCE_PRINT = true;
+const FORCE_SERVER = false;
 
 async function fetchWithTimeout(input: RequestInfo, init?: RequestInit & { timeout?: number }) {
   const controller = new AbortController();
@@ -236,9 +237,9 @@ export function PDFViewer({
         <div className="no-print p-3 border-b bg-white">
           <div className="text-sm text-muted-foreground">
             {error ? (
-              <span>服务器生成失败，已切换为浏览器打印。{error}</span>
+              <span>已使用浏览器打印。{error}</span>
             ) : (
-              <span>服务器不可用，已切换为浏览器打印。</span>
+              <span>已使用浏览器打印导出 PDF。</span>
             )}
             <span className="ml-2 text-foreground">请在打印对话框中：关闭“页眉和页脚”，勾选“背景图形”。</span>
             <button

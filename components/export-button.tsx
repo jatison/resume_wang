@@ -221,16 +221,14 @@ export function ExportButton({
       } catch { return true; }
     };
 
-    // 将远程图片切换为同源代理，避免 canvas 污染
+    // 静态导出版无同源代理接口：远程图片改用 crossOrigin 直连（支持 CORS 的图床可用）
     for (const img of imgs) {
       const src = img.getAttribute("src") || "";
       if (!src || src.startsWith("data:") || src.startsWith("blob:")) continue;
       if (!/^https?:\/\//i.test(src)) continue;
       if (sameOrigin(src)) continue;
       originalSrc.push({ el: img, src });
-      const proxied = `/api/image-proxy?url=${encodeURIComponent(src)}`;
-      img.setAttribute("src", proxied);
-      img.removeAttribute("crossorigin");
+      img.setAttribute("crossorigin", "anonymous");
     }
 
     // 等待图片加载，最多等待 5 秒
@@ -282,7 +280,7 @@ export function ExportButton({
 
   const exportAsPDF = () => {
     const filename = generatePdfFilename(resumeData.title || "");
-    const childWindow = window.open(`/pdf/preview/${filename}`, '_blank');
+    const childWindow = window.open(`/pdf/preview?filename=${encodeURIComponent(filename)}`, '_blank');
     if (!childWindow) {
       console.error('Failed to open popup window');
       toast({

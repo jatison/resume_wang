@@ -1,7 +1,7 @@
 "use client"
 
-import { use, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import ResumeBuilder from "@/components/resume-builder"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@iconify/react"
@@ -9,13 +9,22 @@ import type { ResumeData, StoredResume } from "@/types/resume"
 import { getResumeById, updateEntryData, StorageError } from "@/lib/storage"
 import { useToast } from "@/hooks/use-toast"
 
-export default function EditPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
+export default function EditPage() {
+  return (
+    <Suspense fallback={null}>
+      <EditPageContent />
+    </Suspense>
+  )
+}
+
+function EditPageContent() {
+  const search = useSearchParams()
+  const id = search.get("id") || ""
   const router = useRouter()
   const { toast } = useToast()
   const [, setCurrentData] = useState<ResumeData | null>(null)
 
-  const entry = useMemo<StoredResume | null>(() => getResumeById(id), [id])
+  const entry = useMemo<StoredResume | null>(() => (id ? getResumeById(id) : null), [id])
 
   const handleSave = async (data: ResumeData) => {
     try {

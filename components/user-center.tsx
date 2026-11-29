@@ -321,14 +321,14 @@ export default function UserCenter() {
                   <TableCell className="text-xs text-center">{new Date(it.updatedAt).toLocaleString()}</TableCell>
                   <TableCell className="text-right w-[360px]">
                     <div className="flex items-center gap-2 justify-end">
-                      <Button variant="ghost" className="gap-2" onClick={() => router.push(`/view/${it.id}`)}>
+                      <Button variant="ghost" className="gap-2" onClick={() => router.push(`/view?id=${encodeURIComponent(it.id)}`)}>
                         <Icon icon="mdi:eye" className="w-4 h-4" /> 查看
                       </Button>
                       <ExportButton
                         resumeData={it.resumeData}
                         variant="ghost"
                       />
-                      <Button variant="ghost" className="gap-2" onClick={() => router.push(`/edit/${it.id}`)}>
+                      <Button variant="ghost" className="gap-2" onClick={() => router.push(`/edit?id=${encodeURIComponent(it.id)}`)}>
                         <Icon icon="mdi:pencil" className="w-4 h-4" /> 编辑
                       </Button>
                       <Button variant="ghost" className="gap-2" onClick={() => handleClone(it.id)}>
